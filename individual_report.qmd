@@ -65,7 +65,7 @@ Using publicly available enrollment data, I compare adult and younger student en
 
 # Data Sources and Acquisition
 
-This analysis combines two publicly available data sources to examine undergraduate enrollment by age across CUNY and SUNY institutions.
+In this analysis two publicly available data sources are combined to examine undergraduate enrollment by age across CUNY and SUNY institutions.
 
 ## Integrated Post-secondary Education Data System (IPEDS)
 
@@ -75,9 +75,9 @@ The primary data source is the [Integrated Postsecondary Education Data System (
 - **Fall Enrollment Part A (EF A):** Provides overall undergraduate enrollment counts for validating age-specific records.
 - **Institutional Characteristics Directory (HD):** Provides institutional identifiers, university system affiliations, and college classifications.
 
-The data acquisition process is automated through reusable R functions. The scripts construct year-specific download URLs, store downloaded files locally, and prioritize revised data files when available. The age-data acquisition function attempts two alternative download locations to accommodate differences in the IPEDS website structure. A manually downloaded 2024 EF A file is retained as a fallback.
+The data acquisition process is automated using reusable R functions. These functions generate download URLs for each year, store downloaded files locally, and use revised versions when available. The age-data acquisition function checks for two download locations to accommodate differences in the IPEDS website structure. A manually downloaded 2024 EF A file is also kept for backup.
 
-Although IPEDS provides a standardized basis for comparing CUNY and SUNY, age reporting is optional in even-numbered years, resulting in gaps in institutional coverage.
+Although IPEDS provides a standardized way to compare CUNY and SUNY, age reporting is optional in even-numbered years, resulting to gap years in some colleges.
 
 ## CUNY Student Data Book
 
