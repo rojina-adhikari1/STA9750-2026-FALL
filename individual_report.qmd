@@ -85,7 +85,7 @@ To supplement missing IPEDS age records, I use the [CUNY Student Data Book](http
 
 Age-specific enrollment data for Fall 2022 through Fall 2025 were manually exported from the interactive dashboard and stored in the `data_manual/` directory. A reusable R function imports these files, handles their UTF-16 encoding, and converts formatted enrollment values into numeric counts.
 
-This Data Book provides most recent and detailed CUNY enrollment data only so it limits direct comparision with SUNY. Moreover, the data must be checked for consistency before combining it with IPEDS as reporting methods may differ.
+This Data Book provides most recent and detailed CUNY enrollment data only so it limits direct comparison with SUNY. Moreover, the data must be checked for consistency before combining it with IPEDS as reporting methods may differ.
 
 ```{r}
 #| label: sq3-setup
@@ -184,9 +184,7 @@ completeness or accuracy of the original source records. Additional source-level
 
 ## Institutional Coverage and Missing Data
 
-IPEDS age reporting is optional in even-numbered years, resulting in gaps in institutional coverage. To maintain
-consistent coverage, I retain IPEDS records only when at least 90% of institutions within each university system
-and college sector meet the reporting criterion.
+Optional age reporting in even-numbered years, resulting gaps in IPEDS data coverage. To maintain consistent data coverage, I use IPEDS data only for years in which at least 90% of colleges in each university system and college sector meet the reporting requirement.
 
 
 ```{r}
@@ -250,7 +248,7 @@ Despite this missing observation, SUNY community college coverage remained at `r
 
 ## Cross-Source Validation and Splicing
 
-Before combining the two data sources, I compare enrollment counts from IPEDS and the CUNY Data Book using 2023 as the reference year. This year provides overlapping records and allows me to evaluate differences in reporting definitions. For each institution and age category, I calculate an adjustment ratio by dividing IPEDS enrollment by the corresponding Data Book enrollment.
+I use 2023 as the reference year to assess reporting differences between IPEDS and the CUNY Data Book. Since both sources provide enrollment data for this year, I calculate an adjustment ratio for each institution and age group by dividing IPEDS enrollment counts by the corresponding Data Book counts.
 
 $$
 \text{Adjustment Ratio} =
