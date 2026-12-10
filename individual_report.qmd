@@ -1747,3 +1747,8 @@ Finally, comparable SUNY enrollment data for 2025 are unavailable in the current
 This analysis contributes to the overall research question by showing that enrollment recovery following major disruptions has not been uniform across student age groups or college types. While adult enrollment at CUNY community colleges has started recovering, the recovery remains incomplete compared with pre-pandemic levels. The findings also show that an increase in enrollment after a policy initiative does not necessarily mean that the initiative caused the improvement.
 
 By comparing CUNY with SUNY, this study provides a broader perspective on whether CUNY's recovery reflects institution-specific initiatives or more general enrollment trends. It also highlights the importance of examining different student populations separately rather than relying only on overall enrollment figures. These findings help the team better understand which student populations continue to face enrollment recovery challenges.
+
+
+# AI Usage Statement
+
+ChatGPT was used to assist with R programming, debugging, data validation, statistical analysis, visualization development, and report organization. It also helped structure the writing providing relevant hints. I reviewed the suggested code, tested it in RStudio, and evaluated the results before including them in the report. I take responsibility for the final analysis, interpretations, and conclusions.
