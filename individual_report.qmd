@@ -66,27 +66,27 @@ Unlike these studies, which focus on individual re-enrollment and program partic
 
 # Data Sources and Acquisition
 
-In this analysis two publicly available data sources are combined to examine undergraduate enrollment by age across CUNY and SUNY institutions.
+This analysis combines two publicly available data sources to examine undergraduate enrollment by age across CUNY and SUNY.
 
-## Integrated Post-secondary Education Data System (IPEDS)
+## Integrated Postsecondary Education Data System (IPEDS)
 
-The primary data source is the [Integrated Postsecondary Education Data System (IPEDS)](https://nces.ed.gov/ipeds/), maintained by the National Center for Education Statistics (NCES). Three components of IPEDS are used in this analysis:
+The primary data source is [IPEDS](https://nces.ed.gov/ipeds/), maintained by the National Center for Education Statistics (NCES). Three components are used:
 
-- **Fall Enrollment Part B (EF B):** Provides undergraduate enrollment counts by age group.
-- **Fall Enrollment Part A (EF A):** Provides overall undergraduate enrollment counts for validating age-specific records.
-- **Institutional Characteristics Directory (HD):** Provides institutional identifiers, university system affiliations, and college classifications.
+- **Fall Enrollment Part B (EF B):** Undergraduate enrollment counts by age group.
+- **Fall Enrollment Part A (EF A):** Total undergraduate enrollment counts for validating age-specific records.
+- **Institutional Characteristics Directory (HD):** Institutional identifiers, university system affiliations, and college classifications.
 
-The data acquisition process is automated using reusable R functions. These functions generate download URLs for each year, store downloaded files locally, and use revised versions when available. The age-data acquisition function checks for two download locations to accommodate differences in the IPEDS website structure. A manually downloaded 2024 EF A file is also kept for backup.
+Reusable R functions automate downloads, store files locally, and prioritize revised versions. The age-data function checks two possible download locations. A manually downloaded 2024 EF A file serves as a backup.
 
-Although IPEDS provides a standardized way to compare CUNY and SUNY, age reporting is optional in even-numbered years, resulting to gap years in some colleges.
+IPEDS provides a consistent basis for comparing CUNY and SUNY, but optional age reporting in even-numbered years creates gaps in coverage.
 
 ## CUNY Student Data Book
 
-To supplement missing IPEDS age records, I use the [CUNY Student Data Book](https://insights.cuny.edu/), which provides institution-level enrollment statistics.
+The [CUNY Student Data Book](https://insights.cuny.edu/) supplements missing IPEDS age records. Enrollment data by age for Fall 2022–2025 were manually exported from its interactive dashboard and stored in `data_manual/`.
 
-Age-specific enrollment data for Fall 2022 through Fall 2025 were manually exported from the interactive dashboard and stored in the `data_manual/` directory. A reusable R function imports these files, handles their UTF-16 encoding, and converts formatted enrollment values into numeric counts.
+A reusable R function imports these files, handles UTF-16 encoding, and converts enrollment values into numeric counts.
 
-This Data Book provides most recent and detailed CUNY enrollment data only so it limits direct comparison with SUNY. Moreover, the data must be checked for consistency before combining it with IPEDS as reporting methods may differ.
+Although the Data Book provides more recent enrollment data, reporting differences require validation before combining it with IPEDS. Its CUNY-only coverage also limits comparisons with SUNY.
 
 ```{r}
 #| label: sq3-setup
@@ -100,9 +100,7 @@ SYS_COLORS <- c(CUNY = "#1f5aa6", SUNY = "#c8781e")
 
 # Data Cleaning and Quality Control
 
-Combining enrollment data from different sources requires careful validation to ensure that differences in reporting
-practices do not distort the analysis. I conducted several quality checks covering institutional classification,
-missing values, reporting completeness, cross-source agreement, and final dataset integrity.
+Combining enrollment data from different sources requires careful validation. I conducted quality checks covering institutional classification, missing values, reporting completeness, cross-source agreement, and final dataset integrity.
 
 ## Final Dataset Integrity
 
@@ -177,16 +175,13 @@ INTEGRITY_CHECKS |>
   )
 ```
 
-The final dataset contains `r scales::comma(nrow(AGE_PANEL))`college-year observations across `r n_distinct(AGE_PANEL$institution_id)` institutions. As shown in @tbl-data-integrity, the dataset passed `r sum(INTEGRITY_CHECKS$status == "Pass")` of `r nrow(INTEGRITY_CHECKS)` integrity checks.
+The final dataset contains `r scales::comma(nrow(AGE_PANEL))` college-year observations across `r n_distinct(AGE_PANEL$institution_id)` institutions and passed `r sum(INTEGRITY_CHECKS$status == "Pass")` of `r nrow(INTEGRITY_CHECKS)` integrity checks (@tbl-data-integrity).
 
-These checks confirm the structural consistency of the final dataset. However, they do not guarantee the
-completeness or accuracy of the original source records. Additional source-level validation is therefore necessary.
-
+These checks confirm the dataset's structural consistency but do not guarantee the accuracy or completeness of the original source records.
 
 ## Institutional Coverage and Missing Data
 
-Optional age reporting in even-numbered years, resulting gaps in IPEDS data coverage. To maintain consistent data coverage, I use IPEDS data only for years in which at least 90% of colleges in each university system and college sector meet the reporting requirement.
-
+Optional age reporting in even-numbered years creates gaps in IPEDS coverage. I retain IPEDS data only for years when at least 90% of colleges in each university system and college sector meet the reporting requirement.
 
 ```{r}
 #| label: tbl-institutional-coverage
@@ -240,16 +235,13 @@ COVERAGE_TABLE |>
 ```
 
 
-As shown in @tbl-institutional-coverage, community college enrollment data are available for both university systems in `r sum(COVERAGE_TABLE[["CUNY Community"]] > 0 & COVERAGE_TABLE[["SUNY Community"]] > 0)` years. The years 2016 and 2018 are excluded from the main comparison because community college data are unavailable for one of the two systems. The 2025 records are used only for supplementary CUNY analysis.
+As shown in @tbl-institutional-coverage, both systems have community college data for `r sum(COVERAGE_TABLE[["CUNY Community"]] > 0 & COVERAGE_TABLE[["SUNY Community"]] > 0)` years. The main community college comparison excludes 2016 and 2018 due to incomplete coverage. The 2025 records support supplementary CUNY analysis only.
 
-A closer investigation of the 2020 records identified Finger Lakes Community College as the only missing SUNY
-community college that year. Although IPEDS EF A reported `r scales::comma(CC_TOTAL |> filter(institution_id == 191199, year == 2020) |> pull(total))` undergraduate students, no corresponding records were found in the downloaded EF B age dataset.
-
-Despite this missing observation, SUNY community college coverage remained at `r scales::percent(AGE_COVERAGE |> filter(year == 2020, system == "SUNY", sector == "Community") |> pull(pct_reporting), accuracy = 0.1)`, exceeding the required 90% threshold. I therefore retain 2020 without imputing the missing enrollment counts.
+In 2020, Finger Lakes Community College reported `r scales::comma(CC_TOTAL |> filter(institution_id == 191199, year == 2020) |> pull(total))` undergraduate students in EF A but had no corresponding EF B age records. SUNY community college coverage remained at `r scales::percent(AGE_COVERAGE |> filter(year == 2020, system == "SUNY", sector == "Community") |> pull(pct_reporting), accuracy = 0.1)`, exceeding the 90% threshold. Therefore, I retain 2020 without imputing missing enrollment counts.
 
 ## Cross-Source Validation and Splicing
 
-I use 2023 as the reference year to assess reporting differences between IPEDS and the CUNY Data Book. Since both sources provide enrollment data for this year, I calculate an adjustment ratio for each institution and age group by dividing IPEDS enrollment counts by the corresponding Data Book counts.
+I use overlapping 2023 records to evaluate reporting differences between IPEDS and the CUNY Data Book. For each institution and enrollment category, I calculate an adjustment ratio:
 
 $$
 \text{Adjustment Ratio} =
@@ -257,7 +249,7 @@ $$
 {\text{Data Book Enrollment}_{2023}}
 $$
 
-A ratio close to 1 indicates strong agreement between the two sources. These institution-specific ratios are then applied to supplementary Data Book records to align them more closely with the IPEDS reporting definition.
+A ratio close to 1 indicates strong agreement. These ratios adjust supplementary Data Book records to better align with IPEDS reporting definitions.
 
 ```{r}
 #| label: tbl-splice-validation
@@ -335,30 +327,19 @@ SPLICE_SUMMARY |>
   )
 ```
 
-As shown in @tbl-splice-validation, the two sources show particularly strong agreement across the `r n_distinct(SPLICE_RATIOS$institution_id)` matched CUNY institutions.
+@tbl-splice-validation compares adjustment ratios across `r n_distinct(SPLICE_RATIOS$institution_id)` matched CUNY institutions. Community colleges show strong agreement, with a median adult enrollment ratio of `r sprintf("%.3f", SPLICE_SUMMARY |> filter(sector == "Community", category == "Adults (25+)") |> pull(median))`.
 
-Among community colleges, the median adult enrollment adjustment ratio is `r sprintf("%.3f", SPLICE_SUMMARY |> filter(sector == "Community", category == "Adults (25+)") |> pull(median))`, indicating nearly identical enrollment counts.
+Four-year colleges show larger differences. The largest downward adult enrollment adjustment is `r scales::percent(1 - min(SPLICE_RATIOS$r_25p), accuracy = 0.1)` at `r NY_PUBLIC |> inner_join(SPLICE_RATIOS, by = "institution_id") |> slice_min(r_25p, n = 1, with_ties = FALSE) |> pull(institution_name)`.
 
-Larger differences occur among four-year colleges. The largest downward adjustment to adult enrollment is `r scales::percent(1 - min(SPLICE_RATIOS$r_25p), accuracy = 0.1)`, observed at the `r NY_PUBLIC |> inner_join(SPLICE_RATIOS, by = "institution_id") |> slice_min(r_25p, n = 1, with_ties = FALSE) |> pull(institution_name)`.
-
-All adjustment ratios are positive and finite. The strong agreement among community colleges supports using the
-Data Book to supplement missing IPEDS records in the primary analysis. However, this approach assumes that differences in reporting definitions remain relatively stable over time. I examine this assumption further through sensitivity analysis.
-
+All ratios are positive and finite. Strong agreement among community colleges supports using the Data Book to fill missing IPEDS records. However, this method assumes reporting differences remain stable over time, a concern addressed through sensitivity analysis.
 
 ## Missing Values and Institutional Harmonization
 
-Institution names and reporting structures differ between IPEDS and the CUNY Data Book. To ensure consistent institutional comparisons, I map Data Book institution names to their corresponding IPEDS identifiers and aggregate separately reported sub-schools into their parent institutions.
+I match Data Book institution names to IPEDS identifiers and combine separately reported sub-schools with their parent institutions.
 
-An audit of the original 2022–2025 Data Book exports identified six missing enrollment values, all associated
-with the Journalism and Law schools. No missing enrollment values were identified among community colleges.
+An audit of the 2022–2025 Data Book exports identified six missing enrollment values, all associated with Journalism and Law schools. Replacing missing values with zero may affect four-year college results but does not directly affect the primary community college analysis.
 
-Missing values are replaced with zero during data processing. While this treatment may affect Graduate Center enrollment totals, it does not directly affect the primary community college analysis. This assumption
-should be considered when interpreting the supplementary four-year college results.
-
-An additional check of the processed IPEDS data confirmed that all `r nrow(AGE_CC)` available college-year records
-contain both age categories. No missing Under 25 or adult enrollment values were detected at this processing stage.
-Therefore, the remaining coverage gaps reflect missing institutional records rather than missing age fields
-within the available records.
+All `r nrow(AGE_CC)` processed IPEDS college-year records contain both age categories. Therefore, remaining coverage gaps reflect missing institutional records rather than missing age fields within available records.
 
 # Exploratory Data Analysis
 
@@ -619,11 +600,11 @@ ggsave(
 )
 ```
 
-Before Reconnect, CUNY community colleges had a higher share of adult students than SUNY. In 2021, adults made up `r scales::percent(SHARE_SUMMARY |> filter(system == "CUNY", sector == "Community", year == 2021) |> pull(share), accuracy = 0.1)` of CUNY's community college enrollment, compared with `r scales::percent(SHARE_SUMMARY |> filter(system == "SUNY", sector == "Community", year == 2021) |> pull(share), accuracy = 0.1)` at SUNY. Both systems saw a decline in 2022, but the drop was larger at CUNY.
+Before Reconnect, CUNY community colleges had a higher adult enrollment share than SUNY. In 2021, adults represented `r scales::percent(SHARE_SUMMARY |> filter(system == "CUNY", sector == "Community", year == 2021) |> pull(share), accuracy = 0.1)` of CUNY enrollment, compared with `r scales::percent(SHARE_SUMMARY |> filter(system == "SUNY", sector == "Community", year == 2021) |> pull(share), accuracy = 0.1)` at SUNY. Both shares declined in 2022, with a larger decline at CUNY.
 
-CUNY community colleges showed some improvement after 2023, with the adult share reaching `r scales::percent(SHARE_SUMMARY |> filter(system == "CUNY", sector == "Community", year == 2025) |> pull(share), accuracy = 0.1)` in 2025. However, it remained below its 2019 level. The pattern was different at CUNY's four-year colleges, where the adult share continued to decline through 2025. Since SUNY's 2025 data are unavailable, a direct comparison for that year is not possible.
+CUNY's community college adult share recovered to `r scales::percent(SHARE_SUMMARY |> filter(system == "CUNY", sector == "Community", year == 2025) |> pull(share), accuracy = 0.1)` in 2025 but remained below its 2019 level. Meanwhile, its four-year college adult share continued to decline.
 
-These findings raise an important question: did fewer adults return to college, or did younger student enrollment recover faster? Enrollment shares alone cannot answer this question. To understand what happened, the next section examines changes in actual enrollment counts relative to 2019.
+Enrollment shares alone cannot distinguish declining adult enrollment from faster recovery among younger students. Therefore, the next section examines actual enrollment counts.
 
 
 ## Enrollment Recovery Relative to 2019
@@ -804,7 +785,7 @@ COUNT_SUMMARY <- COUNT_DATA |>
 dir.create("figures", showWarnings = FALSE)
 ```
 
-To make enrollment counts comparable over time, this analysis includes only years with full community college coverage within each system in our dataset. This avoids showing an artificial decline simply because a college did not report its enrollment by age. Enrollment in 2019 is set to 100, providing a common starting point for comparing recovery across both systems and age groups.
+To avoid artificial declines caused by missing records, I include only years with full community college coverage within each system. Setting 2019 enrollment to 100 provides a common baseline for comparing recovery across systems and age groups.
 
 ```{r}
 #| label: fig-sq3-age-counts-full
@@ -866,26 +847,22 @@ ggsave(
 ```
 
 
+After a sharp decline in 2022, CUNY's adult enrollment began recovering. By 2024, adult enrollment reached `r round(COUNT_SUMMARY |> filter(system == "CUNY", group == "Adults (25+)", year == 2024) |> pull(index), 1)`% of its 2019 level, compared with `r round(COUNT_SUMMARY |> filter(system == "CUNY", group == "Under 25", year == 2024) |> pull(index), 1)`% among younger students. This explains why the adult share remained low despite recovering enrollment.
 
-Adult enrollment at CUNY community colleges fell sharply between 2021 and 2022 but started to recover in the following years. By 2024, adult enrollment had reached `r round(COUNT_SUMMARY |> filter(system == "CUNY", group == "Adults (25+)", year == 2024) |> pull(index), 1)`% of its 2019 level, while younger student enrollment had reached `r round(COUNT_SUMMARY |> filter(system == "CUNY", group == "Under 25", year == 2024) |> pull(index), 1)`%. This helps explain why the adult enrollment share remained low even as more adults returned to college.
+SUNY's adult enrollment reached `r round(COUNT_SUMMARY |> filter(system == "SUNY", group == "Adults (25+)", year == 2024) |> pull(index), 1)`% of its 2019 level. Although CUNY gained more index points between 2022 and 2024, it remained further below its pre-pandemic level.
 
-SUNY also showed signs of recovery. By 2024, its adult enrollment had reached `r round(COUNT_SUMMARY |> filter(system == "SUNY", group == "Adults (25+)", year == 2024) |> pull(index), 1)`% of its 2019 level. Although CUNY made more progress in index points between 2022 and 2024, its adult enrollment was still further below its pre-pandemic level than SUNY's.
+CUNY's recovery continued in 2025, but SUNY data are unavailable for comparison. These trends alone cannot establish Reconnect's impact.
 
-CUNY's recovery continued in 2025, but without SUNY data for that year, we cannot make a direct comparison. These patterns show some encouraging signs for CUNY, but they are not enough to conclude that Reconnect caused the recovery.
 
 # Main Analysis: Event-Study Model
 
 ## Analytical Approach
 
-The exploratory analysis showed that adult enrollment started recovering after 2022 at both CUNY and SUNY. To understand whether CUNY experienced a stronger recovery, this study uses an event-study model to compare enrollment changes across the two systems over time.
+I use an event-study model to examine whether adult enrollment recovered more strongly at CUNY than at SUNY after Reconnect. College and year fixed effects account for stable institutional differences and common annual changes. Standard errors are clustered by college to account for related observations over time.
 
-The model accounts for stable differences between colleges and changes common to colleges in each year. Standard errors are clustered by college because enrollment observations from the same institution may be related over time.
+The primary outcome is the logarithm of the adult-to-younger enrollment ratio. Separate age-group models help explain changes in this ratio.
 
-The primary outcome is the ratio of adult to younger student enrollment, measured on a logarithmic scale. Separate models for adult and younger student enrollment help explain whether changes in this ratio reflect adult enrollment recovery or changes in younger enrollment.
-
-The main analysis uses 2019 as the reference year because it represents enrollment before the COVID-19 pandemic. The models are also estimated using 2021, the year immediately before Reconnect, to check whether the findings depend on the choice of baseline.
-
-Community colleges are the main focus, while four-year colleges provide an additional comparison. Since other changes may have occurred around the same time as Reconnect, the model identifies relative enrollment patterns rather than proving that the program caused them.
+I use 2019 as the pre-pandemic baseline and 2021 to test sensitivity to the reference year. Community colleges are the main focus, while four-year colleges provide an additional comparison. The model measures relative enrollment changes rather than causal effects.
 
 ## Did CUNY adult enrollment change faster than SUNY's after 2022?
 
@@ -1113,13 +1090,11 @@ MODEL_SAMPLE_TABLE |>
   )
 ```
 
-The model uses college-level enrollment data from 2015 to 2024. Records with zero adult or younger student enrollment are excluded because the model uses logarithms. Colleges with fewer than 100 adult students in any remaining year are also excluded because small enrollment counts can lead to unusually large percentage changes.
+The model uses 2015–2024 enrollment data, excluding zero counts because logarithms require positive values. Colleges with fewer than 100 adult students in any retained year are excluded to reduce unstable percentage changes.
 
-This rule removes `r nrow(SMALL_COLLEGES)` colleges, including Guttman Community College and `r nrow(SMALL_COLLEGES) - 1` SUNY four-year colleges. The main analysis includes `r n_distinct(MODEL_DATA_NG$institution_id[MODEL_DATA_NG$sector == "Community"])` community colleges and `r sum(MODEL_DATA_NG$sector == "Community")` college-year observations. The four-year college analysis includes `r n_distinct(MODEL_DATA_NG$institution_id[MODEL_DATA_NG$sector == "Four-year"])` colleges and `r sum(MODEL_DATA_NG$sector == "Four-year")` observations.
+This removes `r nrow(SMALL_COLLEGES)` colleges: Guttman Community College and `r nrow(SMALL_COLLEGES) - 1` SUNY four-year colleges. The final sample includes `r n_distinct(MODEL_DATA_NG$institution_id[MODEL_DATA_NG$sector == "Community"])` community colleges with `r sum(MODEL_DATA_NG$sector == "Community")` observations and `r n_distinct(MODEL_DATA_NG$institution_id[MODEL_DATA_NG$sector == "Four-year"])` four-year colleges with `r sum(MODEL_DATA_NG$sector == "Four-year")` observations.
 
-Although the model covers 2015 to 2024, both community college systems have enrollment data in only `r length(COMMON_CC_YEARS)` years. However, all retained community colleges have data from 2021 through 2024, covering the year before Reconnect and the first three years of the program.
-
-The exclusion rule affects CUNY and SUNY differently. Therefore, the robustness analysis will examine whether including these smaller colleges changes the findings.
+Both community college systems have data in `r length(COMMON_CC_YEARS)` common years, with complete coverage among retained colleges from 2021 through 2024.
 
 
 ```{r}
@@ -1177,7 +1152,7 @@ COMMON_YEAR_COMPARISON <- EVENT_FINAL |>
   )
 ```
 
-To check whether missing years influenced the results, the community college adult-gap model with the 2019 baseline was estimated again using only the `r length(COMMON_CC_YEARS)` years with data from both systems. The largest difference between the original and restricted estimates was only `r round(max(abs(COMMON_YEAR_COMPARISON$difference)), 2)` percentage points. The post-Reconnect estimates remained virtually unchanged, and the statistical conclusions were the same. This suggests that including years with data from only one system is not driving the findings of this model.
+Restricting the community college adult-gap model to the `r length(COMMON_CC_YEARS)` common years produces a maximum difference of only `r round(max(abs(COMMON_YEAR_COMPARISON$difference)), 2)` percentage points. Post-Reconnect estimates and statistical conclusions remain nearly unchanged, suggesting that missing years do not drive the main findings.
 
 
 ```{r}
@@ -1190,7 +1165,7 @@ ROBUST_ALL <- event_table3(
 )
 ```
 
-Including Guttman Community College substantially changes the estimated recovery pattern. The 2024 estimate shifts from `r sprintf("%+.1f%%", EVENT_FINAL |> filter(outcome == "adult_gap", sector == "Community", baseline == 2019, year == 2024) |> pull(estimate))` to `r sprintf("%+.1f%%", ROBUST_ALL |> filter(year == 2024) |> pull(estimate))`. Guttman's small adult student population makes its percentage growth particularly sensitive to changes in enrollment. However, all post-Reconnect confidence intervals still include zero when Guttman is included. This suggests that the direction and magnitude of the estimates are sensitive to college selection, while the lack of statistically significant evidence remains unchanged.
+Including Guttman Community College changes the 2024 estimate from `r sprintf("%+.1f%%", EVENT_FINAL |> filter(outcome == "adult_gap", sector == "Community", baseline == 2019, year == 2024) |> pull(estimate))` to `r sprintf("%+.1f%%", ROBUST_ALL |> filter(year == 2024) |> pull(estimate))`. Its small adult population makes percentage changes particularly sensitive to enrollment growth. Although the direction and magnitude change, all post-Reconnect confidence intervals still include zero.
 
 
 ```{r}
@@ -1223,7 +1198,8 @@ PRETREND_RECENT <- fixest::wald(
 )
 ```
 
-Joint Wald tests identify significant differences in enrollment patterns before Reconnect (`r ifelse(PRETREND_ALL$p < 0.001, "p < 0.001", paste0("p = ", round(PRETREND_ALL$p, 3)))`), including before the pandemic. However, the differences in 2020 and 2021 relative to 2019 are not statistically significant (p = `r round(PRETREND_RECENT$p, 3)`). These findings suggest that SUNY is an imperfect comparison group. Therefore, the event-study results should be interpreted as relative enrollment changes rather than causal effects of Reconnect.
+Joint Wald tests identify significant pre-Reconnect differences (`r ifelse(PRETREND_ALL$p < 0.001, "p < 0.001", paste0("p = ", round(PRETREND_ALL$p, 3)))`). However, differences in 2020 and 2021 relative to 2019 are not statistically significant (p = `r round(PRETREND_RECENT$p, 3)`). These earlier differences make SUNY an imperfect comparison group and limit causal interpretation.
+
 
 ```{r}
 #| label: sq3-event-plot-helper
@@ -1325,7 +1301,7 @@ p_event
 ggsave("figures/sq3_event_adult_gap.png", p_event, width = 10, height = 4.8, dpi = 200)
 ```
 
-Figure 3 shows no clear improvement in CUNY's adult-to-younger enrollment ratio relative to SUNY after Reconnect. At community colleges, the estimated relative change was `r sprintf("%+.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "adult_gap", baseline == 2019, year == 2022) |> pull(estimate))` in 2022, followed by negative estimates in 2023 and 2024. However, all three confidence intervals include zero. Four-year colleges show a stronger negative pattern, with statistically significant differences in all three years. Given the pre-existing enrollment differences identified earlier, these results should not be interpreted as causal effects of Reconnect.
+Figure 3 shows no clear improvement in CUNY's adult-to-younger enrollment ratio relative to SUNY. Community colleges show an estimated relative change of `r sprintf("%+.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "adult_gap", baseline == 2019, year == 2022) |> pull(estimate))` in 2022, followed by negative estimates in 2023 and 2024. All three confidence intervals include zero. Four-year colleges show statistically significant negative differences in all three post-Reconnect years.
 
 
 ## Interactive Figure 4: Enrollment Changes by Age Group
@@ -1607,11 +1583,9 @@ p_final
 ```
 
 
-Use the dropdown to compare community and four-year colleges using either 2019 or 2021 as the reference year. Hover over each point to explore the estimated relative change, 95% confidence interval, and statistical significance.
+Use the dropdown to select a college sector and reference year. Hover over points to view estimates, 95% confidence intervals, and statistical significance.
 
-Burnt orange represents the period before Reconnect, while teal represents the period after its launch in Fall 2022. Hollow circles indicate the selected reference year. Gaps in the lines indicate unavailable model estimates. Both panels use the same vertical scale to support direct comparisons.
-
-The estimates represent relative enrollment changes at CUNY compared with SUNY, rather than causal effects of Reconnect.
+Orange and teal represent the periods before and after Reconnect, respectively. Hollow circles indicate the reference year, while gaps indicate unavailable estimates. Both panels share the same vertical scale for comparison.
 
 :::
 
@@ -1687,7 +1661,8 @@ make_results_table <- function(sector_name, base) {
 ```
 
 
-**Reading the results:** All estimates represent percentage changes at CUNY relative to SUNY, measured against the specified baseline year. Values in brackets are 95% confidence intervals. Bold estimates indicate statistically significant differences at the 5% level.
+**Reading the results:** Estimates show percentage changes at CUNY relative to SUNY since the selected baseline. Brackets indicate 95% confidence intervals, and bold values indicate statistical significance at the 5% level.
+
 
 ```{r}
 #| label: tbl-sq3-community-main
@@ -1698,8 +1673,7 @@ make_results_table <- function(sector_name, base) {
 make_results_table("Community", 2019)
 ```
 
-Although the adult-to-younger enrollment ratio shows no statistically significant differences after Reconnect, the separate adult enrollment model reveals a clearer pattern. By 2024, adult enrollment at CUNY community colleges had changed by `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "log_adults", baseline == 2019, year == 2024) |> pull(estimate))` relative to SUNY since 2019. The adult enrollment estimates are significantly negative in all three post-Reconnect years. This does not mean that adult enrollment declined in absolute terms, but rather that CUNY's recovery remained weaker relative to SUNY.
-
+Although the adult-to-younger enrollment ratio shows no significant post-Reconnect differences, adult enrollment estimates are significantly negative in all three years. By 2024, the relative change was `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "log_adults", baseline == 2019, year == 2024) |> pull(estimate))`. This indicates weaker recovery relative to SUNY, not necessarily an absolute enrollment decline.
 
 ```{r}
 #| label: tbl-sq3-community-robust
@@ -1709,7 +1683,8 @@ Although the adult-to-younger enrollment ratio shows no statistically significan
 make_results_table("Community", 2021)
 ```
 
-Using 2021 instead of 2019 as the baseline produces more negative estimates for the adult-to-younger enrollment ratio, with statistically significant differences in 2023 and 2024. By 2024, the estimated relative change was `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "adult_gap", baseline == 2021, year == 2024) |> pull(estimate))`. Although the magnitude and statistical significance depend on the reference year, neither baseline provides convincing evidence that CUNY experienced a stronger relative adult enrollment recovery after Reconnect.
+Using 2021 as the baseline produces significantly negative adult-to-younger enrollment ratio estimates in 2023 and 2024, reaching `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Community", outcome == "adult_gap", baseline == 2021, year == 2024) |> pull(estimate))` in 2024. Despite differences in magnitude and significance, neither baseline supports stronger relative adult enrollment recovery at CUNY.
+
 
 ```{r}
 #| label: tbl-sq3-fouryear
@@ -1720,7 +1695,7 @@ Using 2021 instead of 2019 as the baseline produces more negative estimates for 
 make_results_table("Four-year", 2019)
 ```
 
-Four-year colleges show a more pronounced negative pattern than community colleges. By 2024, CUNY's adult-to-younger enrollment ratio had changed by `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Four-year", outcome == "adult_gap", baseline == 2019, year == 2024) |> pull(estimate))` relative to SUNY since 2019. The differences are statistically significant in all three post-Reconnect years. This suggests that adult enrollment challenges extended beyond community colleges, although the comparison cannot establish whether Reconnect helped reduce these challenges.
+Four-year colleges show larger negative differences, with a relative change in the adult-to-younger enrollment ratio of `r sprintf("%.1f%%", EVENT_FINAL |> filter(sector == "Four-year", outcome == "adult_gap", baseline == 2019, year == 2024) |> pull(estimate))` in 2024. All three post-Reconnect differences are statistically significant, suggesting that adult enrollment challenges extended beyond community colleges.
 
 
 ## Overall Findings
