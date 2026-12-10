@@ -57,11 +57,12 @@ Therefore, the main statistical analysis ends in 2024 to avoid the influence of 
 
 ## Prior Research and Research Gap
 
-A [2026 evaluation of Tennessee Reconnect](https://www.comptroller.tn.gov/office-functions/research-and-education-accountability1/collections/higher-ed-scholarships/tennessee-reconnect-grant-evaluation01.html) found that program participation declined from approximately 26,000 students in 2018–19 to 13,000 in 2022–23. More than 90% of potentially eligible students did not apply, highlighting how difficult it can be to encourage adults to rejoin colleges.
+A [2026 evaluation of Tennessee Reconnect](https://www.comptroller.tn.gov/office-functions/research-and-education-accountability1/collections/higher-ed-scholarships/tennessee-reconnect-grant-evaluation01.html) found that participation declined from approximately 26,000 students in 2018–19 to 13,000 in 2022–23. More than 90% of potentially eligible students did not apply, highlighting how difficult it can be to encourage adults to rejoin colleges.
 
-Similarly, the [National Student Clearinghouse's 2024 report](https://www.studentclearinghouse.org/news/more-than-36-million-adults-under-65-now-have-some-college-experience-but-no-earned-credential/) found that although more than 943,000 former students returned to college in 2022–23, they represented only 2.6% of the population with previous college experience but no credential.
+Similarly, the [National Student Clearinghouse's 2024 report](https://www.studentclearinghouse.org/news/more-than-36-million-adults-under-65-now-have-some-college-experience-but-no-earned-credential/) found that over 943,000 former students returned to college in 2022–23, representing only 2.6% of the population with previous college experience but no credential.
 
-Using publicly available enrollment data, I compare adult and younger student enrollment across CUNY and SUNY before and after 2022. This allows me to investigate whether CUNY experienced a distinct adult enrollment recovery rather than simply following broader recovery trends. However, the data cannot identify individual Reconnect participants.
+Unlike these studies, which focus on individual re-enrollment and program participation, my analysis compares enrollment trends at the college level to examine whether CUNY experienced stronger adult enrollment recovery than SUNY.
+
 
 # Data Sources and Acquisition
 
