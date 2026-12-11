@@ -1587,8 +1587,6 @@ Use the dropdown to select a college sector and reference year. Hover over point
 
 Orange and teal represent the periods before and after Reconnect, respectively. Hollow circles indicate the reference year, while gaps indicate unavailable estimates. Both panels share the same vertical scale for comparison.
 
-:::
-
 
 ```{r}
 #| label: sq3-table-helper
